@@ -1,16 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>CodeRose — Подарок</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0e1621;
+      color: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Экраны */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+    }
+    .screen-hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .screen-visible {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* === ЭКРАН 1: ЧАТ TELEGRAM === */
+    .chat-bg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(43, 82, 120, 0.22), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(24, 37, 51, 0.45), transparent 55%),
+        #0e1621;
+    }
+
+    .tg-card-wrap {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tg-bubble {
+      background-color: #182533;
+      border-radius: 14px 14px 14px 4px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+    }
+
+    .tg-sender {
+      color: #6ab2f2;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .tg-text {
+      color: #f5f5f5;
+      font-size: 15.5px;
+      line-height: 1.42;
+      padding-right: 42px;
+    }
+
+    .tg-time {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 11px;
+      color: #6c7883;
+    }
+
+    .tg-inline-btn {
+      width: 100%;
+      background-color: rgba(24, 37, 51, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 11px 16px;
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .tg-inline-btn:hover {
+      background-color: #213244;
+    }
+
+    .tg-inline-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* === ЭКРАН 2: ПОДАРОК === */
     .gift-bg {
       background-color: #000000;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Шапка Telegram Mini App */
     .tg-webapp-header {
+      height: 50px;
       background-color: #161b22;
       border-bottom: 1px solid #21262d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+      z-index: 10;
     }
 
-    /* Переключатель режимов в шапке */
-    .mode-switch {
+    .header-btn {
+      background: transparent;
+      border: none;
+      color: #58a6ff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: background-color 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background-color: rgba(88, 166, 255, 0.1);
+    }
+
+    .mode-switcher {
       background-color: #0d1117;
       border: 1px solid #30363d;
       border-radius: 8px;
@@ -21,13 +164,16 @@
     }
 
     .mode-btn {
+      background: transparent;
+      border: none;
       font-size: 11.5px;
       font-weight: 500;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 6px;
       color: #8b949e;
       transition: all 0.2s ease;
       cursor: pointer;
+      user-select: none;
       white-space: nowrap;
     }
 
@@ -41,16 +187,110 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
-    /* Окно редактора кода в стиле macOS */
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #8b949e;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 17px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: #e6edf3;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Верхняя часть: Канвас с анимацией */
+    .canvas-pane {
+      position: relative;
+      flex: 1 1 60%;
+      min-height: 0;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    #animCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .telemetry {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 10.5px;
+      color: #f85149;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .love-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      text-align: center;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      letter-spacing: 0.12em;
+      color: #e6edf3;
+      text-shadow: 0 0 12px rgba(255, 107, 139, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .love-caption.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .cursor-blink {
+      animation: cursorBlink 1.05s infinite;
+    }
+
+    /* Нижняя часть: Окно кода macOS */
     .code-pane {
+      flex: 0 0 40%;
+      min-height: 180px;
+      max-height: 280px;
       background-color: #0d1117;
       border-top: 1px solid #21262d;
       font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
+      display: flex;
+      flex-direction: column;
     }
 
     .code-header {
+      height: 32px;
       background-color: #111318;
       border-bottom: 1px solid #1e222a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .mac-dot {
@@ -58,6 +298,37 @@
       height: 10px;
       border-radius: 9999px;
       display: inline-block;
+    }
+
+    .code-filename {
+      font-size: 11px;
+      color: #8b949e;
+      margin-left: 8px;
+    }
+
+    .code-status {
+      font-size: 10.5px;
+      color: #d29922;
+    }
+
+    .code-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .code-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .code-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #21262d;
+      border-radius: 9999px;
     }
 
     .code-line {
@@ -84,738 +355,373 @@
       margin-right: 12px;
     }
 
-    /* Цвета подсветки синтаксиса */
-    .tok-kw { color: #ff7b72; }      /* keyword */
-    .tok-fn { color: #d2a8ff; }      /* function */
-    .tok-str { color: #a5d6ff; }     /* string */
-    .tok-num { color: #79c0ff; }     /* number */
-    .tok-var { color: #e6edf3; }     /* variable */
-    .tok-op { color: #ff7b72; }      /* operator */
-    .tok-com { color: #6e7681; font-style: italic; } /* comment */
-    .tok-prop { color: #ffa657; }    /* property / const */
-
-    /* Тонкий скроллбар для окна кода */
-    .code-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    .code-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .code-scroll::-webkit-scrollbar-thumb {
-      background: #21262d;
-      border-radius: 9999px;
-    }
-
-    /* Плавные переходы между экранами */
-    .screen {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
-    }
-
-    .screen-hidden {
-      opacity: 0;
-      pointer-events: none;
-      visibility: hidden;
-    }
-
-    .screen-visible {
-      opacity: 1;
-      pointer-events: auto;
-      visibility: visible;
-    }
-
-    /* Появление подписи под анимацией */
-    .love-caption {
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .love-caption.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Мигающий курсор */
-    @keyframes cursorBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .cursor-blink {
-      animation: cursorBlink 1.05s infinite;
-    }
+    .tok-kw { color: #ff7b72; }
+    .tok-fn { color: #d2a8ff; }
+    .tok-str { color: #a5d6ff; }
+    .tok-num { color: #79c0ff; }
+    .tok-var { color: #e6edf3; }
+    .tok-op { color: #ff7b72; }
+    .tok-com { color: #6e7681; font-style: italic; }
+    .tok-prop { color: #ffa657; }
   </style>
 </head>
 <body>
-
-  <!-- ЭКРАН 1: Сообщение в стиле Telegram Dark -->
-  <main id="chatScreen" class="screen screen-visible tg-bg flex items-center justify-center p-4">
-    <div class="w-full max-w-[380px] flex flex-col gap-1.5">
-      <!-- Основной баббл сообщения -->
-      <div class="tg-bubble rounded-t-[14px] rounded-br-[14px] rounded-bl-[6px] px-4 pt-3 pb-2.5 relative">
-        <div class="text-[14px] font-semibold text-[#6ab2f2] mb-0.5 leading-snug">
-          CodeRose
-        </div>
-        <div class="text-[15.5px] leading-[1.38] font-normal text-[#f5f5f5] pr-12">
-          Пусть сегодняшний вечер<br>станет чуть теплее.
-        </div>
-        <!-- Время в правом нижнем углу -->
-        <div id="msgTime" class="absolute right-3 bottom-2 text-[11.5px] text-[#6d7f8f] select-none">
-          21:20
-        </div>
+  <!-- ЭКРАН 1: СООБЩЕНИЕ В ЧАТЕ -->
+  <div id="chatScreen" class="screen chat-bg screen-visible">
+    <div class="tg-card-wrap">
+      <div class="tg-bubble">
+        <div class="tg-sender">CodeRose</div>
+        <div class="tg-text">Пусть сегодняшний вечер<br />станет чуть теплее.</div>
+        <div class="tg-time" id="msgTime">21:20</div>
       </div>
-
-      <!-- Inline-кнопка Telegram: Открыть подарок -->
-      <button
-        id="openGiftBtn"
-        type="button"
-        class="tg-inline-btn w-full py-2.5 px-4 flex items-center justify-center relative cursor-pointer focus:outline-none"
-        aria-label="Открыть подарок"
-      >
-        <span class="text-[14.5px] font-medium text-[#f5f5f5]">
-          Открыть подарок
-        </span>
-        <!-- Иконка Mini App в правом верхнем углу кнопки -->
-        <span class="absolute top-1.5 right-2 text-[#8b9cb0]" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6.5 3.5H4.5C3.94772 3.5 3.5 3.94772 3.5 4.5V11.5C3.5 12.0523 3.94772 12.5 4.5 12.5H11.5C12.0523 12.5 12.5 12.0523 12.5 11.5V9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-            <path d="M9.5 3.5H12.5V6.5M12.5 3.5L7.5 8.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-      </button>
-    </div>
-  </main>
-
-  <!-- ЭКРАН 2: Сплит-экран подарка (Анимация 60% + Редактор кода 40%) -->
-  <section id="giftScreen" class="screen screen-hidden gift-bg flex flex-col select-none">
-    <!-- Шапка Telegram Mini App -->
-    <header class="tg-webapp-header w-full h-[52px] px-3 flex items-center justify-between gap-2 shrink-0">
-      <button
-        id="backBtn"
-        type="button"
-        class="text-[14px] text-[#6ab2f2] hover:opacity-80 active:opacity-60 px-1.5 py-1 rounded transition-opacity cursor-pointer shrink-0"
-      >
-        Закрыть
-      </button>
-
-      <!-- Переключатель режимов -->
-      <div class="mode-switch" role="tablist" aria-label="Режим анимации">
-        <button id="modeTulipsBtn" type="button" class="mode-btn active" role="tab" aria-selected="true">
-          Тюльпаны (ASCII)
-        </button>
-        <button id="modeHeartBtn" type="button" class="mode-btn" role="tab" aria-selected="false">
-          Сердце (Canvas)
-        </button>
-      </div>
-
-      <button
-        id="replayBtn"
-        type="button"
-        class="text-[#7d8590] hover:text-[#e6edf3] active:opacity-60 p-1.5 rounded transition-colors cursor-pointer shrink-0"
-        title="Повторить анимацию"
-        aria-label="Повторить анимацию"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-          <path d="M3 3v5h5"/>
+      <button class="tg-inline-btn" id="openGiftBtn" type="button">
+        <span>Открыть подарок</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
         </svg>
       </button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ПОДАРОК -->
+  <div id="giftScreen" class="screen gift-bg screen-hidden">
+    <header class="tg-webapp-header">
+      <button class="header-btn" id="closeGiftBtn" type="button">Закрыть</button>
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="modeHeartBtn" type="button">Сердце (Canvas)</button>
+        <button class="mode-btn" id="modeTulipBtn" type="button">Тюльпаны (ASCII)</button>
+      </div>
+      <button class="icon-btn" id="replayBtn" type="button" title="Повторить">↻</button>
     </header>
 
-    <div class="relative w-full h-[58%] sm:h-[60%] bg-black overflow-hidden shrink-0">
-      <canvas id="stageCanvas" class="w-full h-full block"></canvas>
+    <main class="canvas-pane">
+      <canvas id="animCanvas"></canvas>
+      <div class="telemetry" id="telemetry">t 0.00s</div>
+      <div class="love-caption" id="loveCaption">Я тебя люблю<span class="cursor-blink">_</span></div>
+    </main>
 
-      <!-- Мелкая телеметрия в углу (для режима Тюльпанов) -->
-      <div id="telemetryTopRight" class="absolute top-2.5 right-3 font-mono-code text-[10.5px] text-[#f0883e]/90 pointer-events-none">
-        t 0.00s
-      </div>
-      <div id="telemetryBottomLeft" class="absolute bottom-2.5 left-3 font-mono-code text-[10px] leading-[1.35] text-[#8b949e]/80 pointer-events-none">
-        <div>@CodeRose</div>
-        <div id="tulipStats">tulips open 0/5 · petals falling 0</div>
-        <div id="letterStats">letters 0</div>
-      </div>
-
-      <!-- Подпись по центру снизу -->
-      <div class="absolute bottom-3 left-0 right-0 flex flex-col items-center pointer-events-none text-center px-3">
-        <div id="forYouTag" class="font-mono-code text-[11px] tracking-[0.22em] text-[#e6edf3]/85 mb-0.5 transition-opacity duration-500">
-          FOR YOU <span class="text-[#ff6b8b]">&lt;3</span>
-        </div>
-        <p id="loveCaption" class="love-caption text-[15.5px] sm:text-[17px] font-medium tracking-tight text-[#f5f5f5]">
-          Я тебя люблю<span class="cursor-blink font-mono-code text-[#ff6b8b] ml-0.5">_</span>
-        </p>
-      </div>
-    </div>
-
-    <!-- НИЖНЯЯ ЧАСТЬ (40%): Окно редактора кода в стиле macOS -->
-    <div class="code-pane flex-1 min-h-0 flex flex-col">
-      <!-- Шапка окна редактора -->
-      <div class="code-header h-[32px] px-3 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span class="mac-dot bg-[#ff5f56]"></span>
-            <span class="mac-dot bg-[#ffbd2e]"></span>
-            <span class="mac-dot bg-[#27c93f]"></span>
+    <section class="code-pane">
+      <div class="code-header">
+        <div style="display:flex;align-items:center;">
+          <div class="mac-dots">
+            <span class="mac-dot" style="background:#ff5f56"></span>
+            <span class="mac-dot" style="background:#ffbd2e"></span>
+            <span class="mac-dot" style="background:#27c93f"></span>
           </div>
-          <span id="codeTabTitle" class="font-mono-code text-[11.5px] text-[#c9d1d9] truncate ml-1.5">
-            tulip_bouquet.py
-          </span>
+          <span class="code-filename" id="codeFilename">heart_particles.js</span>
         </div>
-        <div id="codeTabStatus" class="font-mono-code text-[10.5px] text-[#d29922] shrink-0">
-          running · 30 fps
-        </div>
+        <span class="code-status">running · 60 fps</span>
       </div>
-
-      <!-- Тело кода -->
-      <div id="codeContainer" class="code-scroll flex-1 overflow-auto py-2"></div>
-    </div>
-  </section>
+      <div class="code-scroll" id="codeScroll"></div>
+    </section>
+  </div>
 
   <script>
-    function updateMessageTime() {
-      const timeEl = document.getElementById('msgTime');
-      if (!timeEl) return;
+    // Текущее время в баббле
+    (function setTime() {
       const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      timeEl.textContent = `${hours}:${minutes}`;
-    }
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('msgTime').textContent = `${hh}:${mm}`;
+    })();
 
     const chatScreen = document.getElementById('chatScreen');
     const giftScreen = document.getElementById('giftScreen');
     const openGiftBtn = document.getElementById('openGiftBtn');
-    const backBtn = document.getElementById('backBtn');
-    const replayBtn = document.getElementById('replayBtn');
-    const modeTulipsBtn = document.getElementById('modeTulipsBtn');
+    const closeGiftBtn = document.getElementById('closeGiftBtn');
     const modeHeartBtn = document.getElementById('modeHeartBtn');
-
-    const telemetryTopRight = document.getElementById('telemetryTopRight');
-    const telemetryBottomLeft = document.getElementById('telemetryBottomLeft');
-    const tulipStatsEl = document.getElementById('tulipStats');
-    const letterStatsEl = document.getElementById('letterStats');
-    const forYouTag = document.getElementById('forYouTag');
+    const modeTulipBtn = document.getElementById('modeTulipBtn');
+    const replayBtn = document.getElementById('replayBtn');
     const loveCaption = document.getElementById('loveCaption');
-
-    const codeTabTitle = document.getElementById('codeTabTitle');
-    const codeTabStatus = document.getElementById('codeTabStatus');
-    const codeContainer = document.getElementById('codeContainer');
-
-    const canvas = document.getElementById('stageCanvas');
+    const telemetry = document.getElementById('telemetry');
+    const codeFilename = document.getElementById('codeFilename');
+    const codeScroll = document.getElementById('codeScroll');
+    const canvas = document.getElementById('animCanvas');
     const ctx = canvas.getContext('2d');
 
-    let isGiftOpen = false;
-    let currentMode = 'tulips'; // 'tulips' | 'heart'
-    let animationFrameId = null;
+    let mode = 'heart'; // 'heart' | 'tulip'
+    let rafId = null;
     let startTime = 0;
-    let captionTimer = null;
-    let activeLineTimer = null;
-    let currentActiveLine = 0;
+    let width = 0;
+    let height = 0;
+    let activeCodeLine = 0;
+    let lastCodeTick = 0;
 
-    // Сниппеты кода для нижней панели
-    const PYTHON_LINES = [
-      { n: 202, html: '<span class="tok-com"># every petal in the air: which flower it left, where it is now</span>' },
-      { n: 203, html: '<span class="tok-var">live</span> <span class="tok-op">=</span> <span class="tok-num">0</span>' },
-      { n: 204, html: '<span class="tok-kw">for</span> <span class="tok-var">k</span>, (<span class="tok-var">a</span>, <span class="tok-var">b</span>, <span class="tok-var">c</span>, <span class="tok-var">d</span>, <span class="tok-var">e</span>) <span class="tok-kw">in</span> <span class="tok-fn">enumerate</span>(<span class="tok-prop">FALL</span>):' },
-      { n: 205, html: '    <span class="tok-var">since</span> <span class="tok-op">=</span> <span class="tok-var">t</span> <span class="tok-op">-</span> <span class="tok-prop">T_FALL</span> <span class="tok-op">-</span> <span class="tok-var">k</span> <span class="tok-op">*</span> <span class="tok-prop">FALL_PERIOD</span> <span class="tok-op">/</span> <span class="tok-prop">N_FALL</span>' },
-      { n: 206, html: '    <span class="tok-kw">if</span> <span class="tok-var">since</span> <span class="tok-op">&lt;</span> <span class="tok-num">0</span>:' },
-      { n: 207, html: '        <span class="tok-kw">continue</span>' },
-      { n: 208, html: '    <span class="tok-var">age</span> <span class="tok-op">=</span> <span class="tok-var">since</span> <span class="tok-op">%</span> <span class="tok-prop">FALL_PERIOD</span>' },
-      { n: 209, html: '    <span class="tok-var">flower</span> <span class="tok-op">=</span> <span class="tok-fn">int</span>(<span class="tok-var">a</span> <span class="tok-op">*</span> <span class="tok-prop">N_TULIPS</span>)' },
-      { n: 210, html: '    <span class="tok-var">x</span>, <span class="tok-var">y</span>, <span class="tok-var">_</span>, <span class="tok-var">_</span> <span class="tok-op">=</span> <span class="tok-fn">look</span>((<span class="tok-prop">HEAD</span>[<span class="tok-var">flower</span>] <span class="tok-op">+</span> <span class="tok-prop">AXIS</span>[<span class="tok-var">flower</span>] <span class="tok-op">*</span> <span class="tok-num">0.3</span>), <span class="tok-var">t</span>)' },
-      { n: 211, html: '    <span class="tok-var">px</span> <span class="tok-op">=</span> <span class="tok-var">x</span>[<span class="tok-num">0</span>] <span class="tok-op">+</span> <span class="tok-num">0.20</span> <span class="tok-op">*</span> (<span class="tok-var">b</span> <span class="tok-op">-</span> <span class="tok-num">0.5</span>) <span class="tok-op">*</span> <span class="tok-var">age</span> <span class="tok-op">+</span> <span class="tok-num">0.05</span> <span class="tok-op">*</span> <span class="tok-var">np</span>.<span class="tok-fn">sin</span>(<span class="tok-var">age</span> <span class="tok-op">*</span> <span class="tok-num">2.4</span>)' },
-      { n: 212, html: '    <span class="tok-var">py</span> <span class="tok-op">=</span> <span class="tok-var">y</span>[<span class="tok-num">0</span>] <span class="tok-op">-</span> <span class="tok-num">0.05</span> <span class="tok-op">*</span> <span class="tok-var">age</span> <span class="tok-op">-</span> <span class="tok-num">0.075</span> <span class="tok-op">*</span> <span class="tok-var">age</span> <span class="tok-op">**</span> <span class="tok-num">2</span>  <span class="tok-com"># gravity</span>' },
-      { n: 213, html: '    <span class="tok-var">fade</span> <span class="tok-op">=</span> <span class="tok-fn">smooth</span>(<span class="tok-var">age</span> <span class="tok-op">/</span> <span class="tok-num">0.3</span>) <span class="tok-op">*</span> <span class="tok-fn">smooth</span>((<span class="tok-prop">FALL_PERIOD</span> <span class="tok-op">-</span> <span class="tok-var">age</span>) <span class="tok-op">/</span> <span class="tok-num">0.8</span>)' },
-      { n: 214, html: '    <span class="tok-kw">if</span> <span class="tok-var">fade</span> <span class="tok-op">&gt;</span> <span class="tok-num">0.05</span>:' },
-      { n: 215, html: '        <span class="tok-fn">put</span>(<span class="tok-var">ch</span>, <span class="tok-var">col</span>, <span class="tok-var">row</span>, <span class="tok-prop">PINKS</span>[<span class="tok-var">flower</span>], <span class="tok-var">fade</span>)' }
+    const HEART_CODE = [
+      '<span class="tok-kw">let</span> <span class="tok-var">e</span> <span class="tok-op">=</span> [];',
+      '<span class="tok-kw">for</span> (<span class="tok-var">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-var">i</span> &lt; <span class="tok-var">heartPointsCount</span>; <span class="tok-var">i</span>++) {',
+      '  <span class="tok-kw">let</span> <span class="tok-var">x</span> <span class="tok-op">=</span> <span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">width</span>;',
+      '  <span class="tok-kw">let</span> <span class="tok-var">y</span> <span class="tok-op">=</span> <span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">height</span>;',
+      '  <span class="tok-var">e</span>[<span class="tok-var">i</span>] <span class="tok-op">=</span> {',
+      '    <span class="tok-prop">vx</span>: <span class="tok-num">0</span>, <span class="tok-prop">vy</span>: <span class="tok-num">0</span>, <span class="tok-prop">R</span>: <span class="tok-num">2</span>,',
+      '    <span class="tok-prop">speed</span>: <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">5</span>,',
+      '    <span class="tok-prop">q</span>: <span class="tok-op">~~</span>(<span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">heartPointsCount</span>),',
+      '    <span class="tok-prop">force</span>: <span class="tok-num">0.2</span> <span class="tok-op">*</span> <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">0.7</span>,',
+      '    <span class="tok-prop">f</span>: <span class="tok-str">"hsla(350, 85%, 60%, .35)"</span>,',
+      '    <span class="tok-prop">trace</span>: []',
+      '  };',
+      '}',
+      '<span class="tok-kw">let</span> <span class="tok-var">config</span> <span class="tok-op">=</span> { <span class="tok-prop">traceK</span>: <span class="tok-num">0.4</span>, <span class="tok-prop">timeDelta</span>: <span class="tok-num">0.01</span> };'
     ];
 
-    const JS_HEART_LINES = [
-      { n: 1, html: '<span class="tok-kw">let</span> <span class="tok-var">e</span> <span class="tok-op">=</span> [];' },
-      { n: 2, html: '<span class="tok-kw">for</span> (<span class="tok-kw">let</span> <span class="tok-var">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-var">i</span> <span class="tok-op">&lt;</span> <span class="tok-var">heartPointsCount</span>; <span class="tok-var">i</span><span class="tok-op">++</span>) {' },
-      { n: 3, html: '  <span class="tok-kw">let</span> <span class="tok-var">x</span> <span class="tok-op">=</span> <span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">width</span>;' },
-      { n: 4, html: '  <span class="tok-kw">let</span> <span class="tok-var">y</span> <span class="tok-op">=</span> <span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">height</span>;' },
-      { n: 5, html: '  <span class="tok-var">e</span>[<span class="tok-var">i</span>] <span class="tok-op">=</span> {' },
-      { n: 6, html: '    <span class="tok-prop">vx</span>: <span class="tok-num">0</span>, <span class="tok-prop">vy</span>: <span class="tok-num">0</span>, <span class="tok-prop">R</span>: <span class="tok-num">2</span>,' },
-      { n: 7, html: '    <span class="tok-prop">speed</span>: <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">5</span>,' },
-      { n: 8, html: '    <span class="tok-prop">q</span>: <span class="tok-op">~~</span>(<span class="tok-fn">rand</span>() <span class="tok-op">*</span> <span class="tok-var">heartPointsCount</span>),' },
-      { n: 9, html: '    <span class="tok-prop">D</span>: <span class="tok-num">2</span> <span class="tok-op">*</span> (<span class="tok-var">i</span> <span class="tok-op">%</span> <span class="tok-num">2</span>) <span class="tok-op">-</span> <span class="tok-num">1</span>,' },
-      { n: 10, html: '    <span class="tok-prop">force</span>: <span class="tok-num">0.2</span> <span class="tok-op">*</span> <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">0.7</span>,' },
-      { n: 11, html: '    <span class="tok-prop">f</span>: <span class="tok-str">"hsla(0,"</span> <span class="tok-op">+</span> <span class="tok-op">~~</span>(<span class="tok-num">40</span> <span class="tok-op">*</span> <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">60</span>) <span class="tok-op">+</span> <span class="tok-str">"%,"</span> <span class="tok-op">+</span> <span class="tok-op">~~</span>(<span class="tok-num">60</span> <span class="tok-op">*</span> <span class="tok-fn">rand</span>() <span class="tok-op">+</span> <span class="tok-num">20</span>) <span class="tok-op">+</span> <span class="tok-str">"%,.3)"</span>,' },
-      { n: 12, html: '    <span class="tok-prop">trace</span>: []' },
-      { n: 13, html: '  };' },
-      { n: 14, html: '  <span class="tok-kw">for</span> (<span class="tok-kw">let</span> <span class="tok-var">k</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-var">k</span> <span class="tok-op">&lt;</span> <span class="tok-var">traceCount</span>; <span class="tok-var">k</span><span class="tok-op">++</span>) <span class="tok-var">e</span>[<span class="tok-var">i</span>].<span class="tok-prop">trace</span>[<span class="tok-var">k</span>] <span class="tok-op">=</span> { <span class="tok-var">x</span>, <span class="tok-var">y</span> };' },
-      { n: 15, html: '}' },
-      { n: 16, html: '<span class="tok-kw">let</span> <span class="tok-var">config</span> <span class="tok-op">=</span> { <span class="tok-prop">traceK</span>: <span class="tok-num">0.4</span>, <span class="tok-prop">timeDelta</span>: <span class="tok-num">0.01</span> };' }
+    const TULIP_CODE = [
+      '<span class="tok-com"># tulip_bouquet.py — ASCII bloom engine</span>',
+      '<span class="tok-kw">for</span> <span class="tok-var">k</span>, (<span class="tok-var">a</span>, <span class="tok-var">b</span>, <span class="tok-var">c</span>) <span class="tok-kw">in</span> <span class="tok-fn">enumerate</span>(<span class="tok-var">FALL</span>):',
+      '  <span class="tok-var">since</span> <span class="tok-op">=</span> <span class="tok-var">t</span> <span class="tok-op">-</span> <span class="tok-var">T_FALL</span> <span class="tok-op">-</span> <span class="tok-var">k</span> <span class="tok-op">*</span> <span class="tok-var">FALL_PERIOD</span>',
+      '  <span class="tok-kw">if</span> <span class="tok-var">since</span> &lt; <span class="tok-num">0</span>: <span class="tok-kw">continue</span>',
+      '  <span class="tok-var">age</span> <span class="tok-op">=</span> <span class="tok-var">since</span> <span class="tok-op">%</span> <span class="tok-var">FALL_PERIOD</span>',
+      '  <span class="tok-var">px</span> <span class="tok-op">=</span> <span class="tok-var">x</span>[<span class="tok-num">0</span>] <span class="tok-op">+</span> <span class="tok-num">0.20</span> <span class="tok-op">*</span> (<span class="tok-var">b</span> <span class="tok-op">-</span> <span class="tok-num">0.5</span>) <span class="tok-op">*</span> <span class="tok-var">age</span>',
+      '  <span class="tok-var">py</span> <span class="tok-op">=</span> <span class="tok-var">y</span>[<span class="tok-num">0</span>] <span class="tok-op">-</span> <span class="tok-num">0.05</span> <span class="tok-op">*</span> <span class="tok-var">age</span> <span class="tok-op">-</span> <span class="tok-num">0.075</span> <span class="tok-op">*</span> <span class="tok-var">age</span><span class="tok-op">**</span><span class="tok-num">2</span>',
+      '  <span class="tok-var">fade</span> <span class="tok-op">=</span> <span class="tok-fn">smooth</span>(<span class="tok-var">age</span> <span class="tok-op">/</span> <span class="tok-num">0.3</span>)',
+      '  <span class="tok-kw">if</span> <span class="tok-var">fade</span> &gt; <span class="tok-num">0.05</span>:',
+      '    <span class="tok-fn">put</span>(<span class="tok-var">ch</span>, <span class="tok-var">col</span>, <span class="tok-var">row</span>, <span class="tok-var">PINK</span>[<span class="tok-var">flower</span>])'
     ];
 
-    function renderCodePane() {
-      const lines = currentMode === 'tulips' ? PYTHON_LINES : JS_HEART_LINES;
-      codeTabTitle.textContent = currentMode === 'tulips' ? 'tulip_bouquet.py' : 'heart_particles.js';
-      codeTabStatus.textContent = currentMode === 'tulips' ? 'running · 30 fps' : 'Code by CodeRose';
-      codeTabStatus.style.color = currentMode === 'tulips' ? '#d29922' : '#d2a8ff';
-
-      codeContainer.innerHTML = lines.map((line, idx) => `
-        <div class="code-line ${idx === currentActiveLine ? 'active-line' : ''}" data-idx="${idx}">
-          <span class="line-num">${line.n}</span>
-          <span>${line.html}</span>
-        </div>
-      `).join('');
-
-      startActiveLineCycle(lines.length);
+    function renderCode(lines, filename) {
+      codeFilename.textContent = filename;
+      codeScroll.innerHTML = lines.map((line, idx) =>
+        `<div class="code-line" data-idx="${idx}"><span class="line-num">${idx + 1}</span><span>${line}</span></div>`
+      ).join('');
+      activeCodeLine = 0;
     }
 
-    function startActiveLineCycle(total) {
-      clearInterval(activeLineTimer);
-      currentActiveLine = currentMode === 'tulips' ? 6 : 1;
-      activeLineTimer = setInterval(() => {
-        const lineEls = codeContainer.querySelectorAll('.code-line');
-        if (!lineEls.length) return;
-        lineEls.forEach(el => el.classList.remove('active-line'));
-        currentActiveLine = (currentActiveLine + 1) % total;
-        const target = lineEls[currentActiveLine];
-        if (target) {
-          target.classList.add('active-line');
-          // Лёгкая автопрокрутка, если строка уходит за пределы контейнера
-          const containerRect = codeContainer.getBoundingClientRect();
-          const targetRect = target.getBoundingClientRect();
-          if (targetRect.bottom > containerRect.bottom || targetRect.top < containerRect.top) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        }
-      }, currentMode === 'tulips' ? 950 : 1200);
-    }
-    const ASCII_CHARS = '#@%*+=:./\\()[]abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    let tulipCells = [];
-    let fallingPetals = [];
-    let sparkles = [];
-
-    function randChar(seed) {
-      return ASCII_CHARS[Math.abs(Math.floor(seed)) % ASCII_CHARS.length];
+    function updateCodeHighlight(now) {
+      if (now - lastCodeTick < 420) return;
+      lastCodeTick = now;
+      const lines = codeScroll.querySelectorAll('.code-line');
+      if (!lines.length) return;
+      lines.forEach(el => el.classList.remove('active-line'));
+      activeCodeLine = (activeCodeLine + 1) % lines.length;
+      lines[activeCodeLine].classList.add('active-line');
     }
 
-    function buildTulipBouquet(width, height) {
-      tulipCells = [];
-      fallingPetals = [];
-      sparkles = [];
-
-      const cx = width * 0.5;
-      const baseH = Math.min(width * 0.92, height * 0.88);
-      const cellSize = Math.max(7, Math.min(10.5, baseH / 34));
-      const chW = cellSize * 0.68;
-      const chH = cellSize * 1.02;
-
-      const wrapBottomY = height * 0.78;
-      const wrapTopY = wrapBottomY - baseH * 0.25;
-      const stemTopY = wrapBottomY - baseH * 0.56;
-
-      const addCell = (x, y, color, group, order, phase = 0) => {
-        const ch = randChar((x * 13 + y * 7) + phase * 11);
-        tulipCells.push({ x, y, ch, color, group, order, phase });
-      };
-
-      // 1. Обёртка букета (серо-белые плотные символы)
-      const wrapRows = Math.floor((wrapBottomY - wrapTopY) / chH);
-      for (let r = 0; r <= wrapRows; r++) {
-        const t = r / Math.max(1, wrapRows);
-        const y = wrapTopY + r * chH;
-        const halfW = (baseH * 0.12) * (1 - t * 0.58) + Math.sin(t * Math.PI) * 3;
-        for (let dx = -halfW; dx <= halfW; dx += chW) {
-          const edge = Math.abs(dx) / halfW;
-          const shade = edge > 0.75 ? '#8b949e' : (edge > 0.4 ? '#c9d1d9' : '#f0f6fc');
-          addCell(cx + dx, y, shade, 'wrap', t * 0.45, Math.random() * 10);
-        }
-      }
-
-      // 2. Пять тюльпанов (стебли, листья и бутоны)
-      const blooms = [
-        { dx: -0.27, dy: 0.08, tilt: -0.58, scale: 0.92, palette: ['#ff85a2', '#f76385', '#ffadc1', '#e04f72'] },
-        { dx: -0.14, dy: -0.02, tilt: -0.28, scale: 0.96, palette: ['#ff9aa2', '#ff6b8b', '#ffb7b2', '#e85d75'] },
-        { dx:  0.00, dy: -0.10, tilt:  0.00, scale: 1.06, palette: ['#ff6b6b', '#ff8787', '#ffa8a8', '#e03131'] },
-        { dx:  0.14, dy: -0.01, tilt:  0.27, scale: 0.96, palette: ['#ff9aa2', '#ff6b8b', '#ffc2d1', '#d94862'] },
-        { dx:  0.27, dy: 0.08, tilt:  0.56, scale: 0.92, palette: ['#ff8fa3', '#fb6f92', '#ffb3c6', '#e05375'] }
-      ];
-
-      blooms.forEach((b, bIdx) => {
-        const startX = cx + (bIdx - 2) * (baseH * 0.02);
-        const startY = wrapTopY + chH * 0.5;
-        const endX = cx + b.dx * baseH;
-        const endY = stemTopY + b.dy * baseH;
-
-        // Стебель
-        const steps = Math.max(10, Math.floor(Math.hypot(endX - startX, endY - startY) / (chH * 0.85)));
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          const sx = startX + (endX - startX) * t + Math.sin(t * Math.PI) * (b.tilt * 8);
-          const sy = startY + (endY - startY) * t;
-          const green = t > 0.6 ? '#56d364' : '#3fb950';
-          addCell(sx, sy, green, 'stem', 0.25 + t * 0.45, bIdx);
-          if (t < 0.7) {
-            addCell(sx + chW * 0.9, sy, '#2ea043', 'stem', 0.25 + t * 0.45, bIdx + 1);
-          }
-        }
-
-        // Бутон тюльпана (чашечка из 3 лепестков)
-        const headW = baseH * 0.095 * b.scale;
-        const headH = baseH * 0.145 * b.scale;
-        for (let ly = -headH * 0.55; ly <= headH * 0.45; ly += chH) {
-          const ny = (ly + headH * 0.55) / headH; // 0 сверху, 1 снизу
-          const widthFactor = Math.sin(ny * Math.PI * 0.85 + 0.22);
-          const rowHalfW = headW * widthFactor;
-
-          for (let lx = -rowHalfW; lx <= rowHalfW; lx += chW) {
-            const nx = lx / Math.max(1, rowHalfW);
-            // Формируем 3 зубца наверху бутона
-            if (ny < 0.24) {
-              const peak = Math.abs(Math.sin(nx * Math.PI * 1.5));
-              if (ny < 0.24 * (1 - peak)) continue;
-            }
-            // Поворот бутона по углу tilt
-            const rx = lx * Math.cos(b.tilt) - ly * Math.sin(b.tilt);
-            const ry = lx * Math.sin(b.tilt) + ly * Math.cos(b.tilt);
-
-            const colIdx = Math.min(b.palette.length - 1, Math.floor((Math.abs(nx) * 0.6 + ny * 0.6) * b.palette.length));
-            addCell(endX + rx, endY + ry - headH * 0.28, b.palette[colIdx], 'petal', 0.62 + (1 - ny) * 0.32 + bIdx * 0.06, Math.random() * 10);
-          }
-        }
-      });
-
-      // 3. Широкие листья вокруг стеблей
-      const leafConfigs = [
-        { side: -1, len: 0.32, curve: -0.18 },
-        { side:  1, len: 0.32, curve:  0.18 },
-        { side: -1, len: 0.22, curve: -0.09 },
-        { side:  1, len: 0.22, curve:  0.09 }
-      ];
-      leafConfigs.forEach((lf, lIdx) => {
-        const lSteps = 16;
-        for (let s = 0; s <= lSteps; s++) {
-          const t = s / lSteps;
-          const y = wrapTopY - t * baseH * lf.len;
-          const x = cx + lf.side * (baseH * 0.05) + lf.curve * baseH * Math.sin(t * Math.PI * 0.78);
-          const thickness = Math.sin(t * Math.PI) * 3;
-          for (let k = -thickness; k <= thickness; k++) {
-            const green = k < 0 ? '#3fb950' : '#2ea043';
-            addCell(x + k * chW * 0.7, y, green, 'leaf', 0.35 + t * 0.3, lIdx + k);
-          }
-        }
-      });
-
-      // 4. Мерцающие ASCII-искорки вокруг
-      const sparkleCount = 26;
-      for (let i = 0; i < sparkleCount; i++) {
-        sparkles.push({
-          x: Math.random() * width,
-          y: Math.random() * height * 0.9,
-          ch: ['+', '*', '.', '·', 'x'][i % 5],
-          phase: Math.random() * Math.PI * 2,
-          speed: 1.2 + Math.random() * 2.2
-        });
-      }
-
-      // 5. Медленно падающие лепестки-символы
-      const fallCount = 10;
-      for (let i = 0; i < fallCount; i++) {
-        fallingPetals.push({
-          x: cx + (Math.random() - 0.5) * baseH * 0.75,
-          y: stemTopY + Math.random() * baseH * 0.35,
-          vy: 14 + Math.random() * 14,
-          swayAmp: 12 + Math.random() * 16,
-          swayFreq: 1.1 + Math.random() * 0.9,
-          phase: Math.random() * Math.PI * 2,
-          ch: [')', '(', '/', '\\', '*', 'c', 'o'][i % 7],
-          color: ['#ff85a2', '#ff6b8b', '#ffb3c6', '#ff9aa2'][i % 4]
-        });
-      }
-
-      tulipCells.cellSize = cellSize;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function renderTulipFrame(width, height, elapsed) {
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, width, height);
+    // === СЕРДЦЕ ИЗ ЧАСТИЦ ===
+    let heartPoints = [];
+    let particles = [];
 
-      // Мерцающие звёздочки-искорки
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i < sparkles.length; i++) {
-        const s = sparkles[i];
-        const alpha = 0.12 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase), 2);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = '#e6edf3';
-        ctx.fillText(s.ch, s.x, s.y);
-      }
-
-      // Основной букет
-      const cSize = tulipCells.cellSize || 9;
-      ctx.font = `600 ${Math.round(cSize)}px "JetBrains Mono", monospace`;
-      const cx = width * 0.5;
-      const swayBase = Math.sin(elapsed * 1.15) * 3.2;
-
-      let visibleCount = 0;
-      for (let i = 0; i < tulipCells.length; i++) {
-        const p = tulipCells[i];
-        const progress = Math.max(0, Math.min(1, (elapsed - p.order) / 0.45));
-        if (progress <= 0) continue;
-        visibleCount++;
-
-        const heightRatio = Math.max(0, 1 - p.y / height);
-        const sway = p.group === 'wrap' ? 0 : swayBase * heightRatio * (p.group === 'petal' ? 1.35 : 0.85);
-        const x = p.x + sway;
-        const y = p.y;
-
-        // Редкое живое обновление символа
-        const ch = (Math.floor(elapsed * 3.5 + p.phase) % 9 === 0 && p.group === 'petal')
-          ? randChar(elapsed * 5 + i)
-          : p.ch;
-
-        ctx.globalAlpha = progress * (0.82 + 0.18 * Math.sin(elapsed * 2 + p.phase));
-        ctx.fillStyle = p.color;
-        ctx.fillText(ch, x, y);
-      }
-
-      // Медленно падающие лепестки после раскрытия бутонов
-      let activeFalling = 0;
-      if (elapsed > 1.2) {
-        const dt = 0.016;
-        for (let i = 0; i < fallingPetals.length; i++) {
-          const fp = fallingPetals[i];
-          fp.y += fp.vy * dt;
-          const drawX = fp.x + Math.sin(elapsed * fp.swayFreq + fp.phase) * fp.swayAmp;
-          if (fp.y > height * 0.92) {
-            fp.y = height * 0.22 + Math.random() * 25;
-            fp.x = cx + (Math.random() - 0.5) * width * 0.45;
-          }
-          activeFalling++;
-          const fade = Math.max(0, Math.min(1, 1 - (fp.y - height * 0.7) / (height * 0.22)));
-          ctx.globalAlpha = fade * 0.85;
-          ctx.fillStyle = fp.color;
-          ctx.fillText(fp.ch, drawX, fp.y);
-        }
-      }
-
-      ctx.globalAlpha = 1;
-
-      telemetryTopRight.textContent = `t ${elapsed.toFixed(2)}s`;
-      const openCount = Math.min(5, Math.floor(elapsed / 0.25));
-      tulipStatsEl.textContent = `tulips open ${openCount}/5 · petals falling ${activeFalling}`;
-      letterStatsEl.textContent = `letters ${visibleCount}`;
-    }
-
-    let heartParticles = [];
-    let heartTargets = [];
-    const TRACE_COUNT = 26;
-
-    function heartPosition(rad) {
+    function heartPos(rad) {
       return [
         Math.pow(Math.sin(rad), 3),
         -(15 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad))
       ];
     }
 
-    function initHeartSimulation(width, height) {
-      heartParticles = [];
-      heartTargets = [];
-      const cx = width / 2;
-      const cy = height / 2 - height * 0.04;
-      const baseScale = Math.min(width, height) * 0.019;
-
-      const dr = 0.1;
-      for (let i = 0; i < Math.PI * 2; i += dr) {
-        const p1 = heartPosition(i);
-        heartTargets.push([cx + p1[0] * baseScale * 13.5, cy + p1[1] * baseScale * 0.85]);
+    function initHeart() {
+      heartPoints = [];
+      const scale = Math.min(width, height) / 42;
+      for (let i = 0; i < Math.PI * 2; i += 0.08) {
+        const [x, y] = heartPos(i);
+        heartPoints.push([x * scale * 13, y * scale * 0.82]);
       }
-      for (let i = 0; i < Math.PI * 2; i += dr) {
-        const p2 = heartPosition(i);
-        heartTargets.push([cx + p2[0] * baseScale * 9.5, cy + p2[1] * baseScale * 0.6]);
-      }
-      for (let i = 0; i < Math.PI * 2; i += dr) {
-        const p3 = heartPosition(i);
-        heartTargets.push([cx + p3[0] * baseScale * 5.8, cy + p3[1] * baseScale * 0.36]);
-      }
-
-      const count = heartTargets.length;
+      particles = [];
+      const count = 90;
+      const traceCount = 16;
       for (let i = 0; i < count; i++) {
-        const x = cx + (Math.random() - 0.5) * width * 0.7;
-        const y = cy + (Math.random() - 0.5) * height * 0.7;
+        const x = Math.random() * width;
+        const y = Math.random() * height;
         const trace = [];
-        for (let k = 0; k < TRACE_COUNT; k++) trace.push({ x, y });
-
-        heartParticles.push({
+        for (let k = 0; k < traceCount; k++) trace.push({ x, y });
+        particles.push({
           vx: 0,
           vy: 0,
-          R: 1.5,
-          speed: Math.random() * 1.4 + 2.8,
-          q: Math.floor(Math.random() * count),
+          speed: Math.random() * 1.6 + 3.2,
+          q: Math.floor(Math.random() * heartPoints.length),
           D: 2 * (i % 2) - 1,
-          force: 0.18 * Math.random() + 0.72,
-          color: `hsla(${Math.floor(345 + Math.random() * 20)}, ${Math.floor(75 + Math.random() * 25)}%, ${Math.floor(42 + Math.random() * 28)}%, 0.42)`,
+          force: 0.2 * Math.random() + 0.72,
+          hue: 342 + Math.random() * 20,
           trace
         });
       }
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
     }
 
-    function renderHeartFrame(width, height, elapsed) {
-      // Полупрозрачная заливка оставляет мягкий объёмный шлейф
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    function drawHeart(t) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
       ctx.fillRect(0, 0, width, height);
 
-      const n = -Math.cos(elapsed * 2.1);
-      const pulse = 1 + n * 0.08;
+      const pulse = 1 + 0.06 * Math.sin(t * 2.6);
       const cx = width / 2;
-      const cy = height / 2 - height * 0.04;
-      const traceK = 0.42;
+      const cy = height / 2 - 12;
 
-      for (let i = 0; i < heartParticles.length; i++) {
-        const u = heartParticles[i];
-        const rawTarget = heartTargets[u.q];
-        const tx = cx + (rawTarget[0] - cx) * pulse;
-        const ty = cy + (rawTarget[1] - cy) * pulse;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const target = heartPoints[p.q];
+        const tx = cx + target[0] * pulse;
+        const ty = cy + target[1] * pulse;
+        const dx = p.trace[0].x - tx;
+        const dy = p.trace[0].y - ty;
+        const dist = Math.hypot(dx, dy) || 1;
 
-        const dx = u.trace[0].x - tx;
-        const dy = u.trace[0].y - ty;
-        const len = Math.sqrt(dx * dx + dy * dy) || 0.001;
-
-        if (len < 10) {
-          if (Math.random() > 0.94) {
-            u.q = Math.floor(Math.random() * heartTargets.length);
-          } else {
-            if (Math.random() > 0.98) u.D *= -1;
-            u.q = (u.q + u.D + heartTargets.length) % heartTargets.length;
+        if (dist < 10) {
+          if (Math.random() > 0.94) p.q = Math.floor(Math.random() * heartPoints.length);
+          else {
+            if (Math.random() > 0.98) p.D *= -1;
+            p.q = (p.q + p.D + heartPoints.length) % heartPoints.length;
           }
         }
 
-        u.vx += (-dx / len) * u.speed;
-        u.vy += (-dy / len) * u.speed;
-        u.trace[0].x += u.vx;
-        u.trace[0].y += u.vy;
-        u.vx *= u.force;
-        u.vy *= u.force;
+        p.vx += (-dx / dist) * p.speed;
+        p.vy += (-dy / dist) * p.speed;
+        p.trace[0].x += p.vx;
+        p.trace[0].y += p.vy;
+        p.vx *= p.force;
+        p.vy *= p.force;
 
-        for (let k = 0; k < u.trace.length - 1; k++) {
-          const T = u.trace[k];
-          const N = u.trace[k + 1];
-          N.x -= traceK * (N.x - T.x);
-          N.y -= traceK * (N.y - T.y);
+        for (let k = 0; k < p.trace.length - 1; k++) {
+          const T = p.trace[k];
+          const N = p.trace[k + 1];
+          N.x -= 0.42 * (N.x - T.x);
+          N.y -= 0.42 * (N.y - T.y);
         }
 
-        ctx.fillStyle = u.color;
-        for (let k = 0; k < u.trace.length; k++) {
-          ctx.fillRect(u.trace[k].x, u.trace[k].y, 1.35, 1.35);
+        ctx.fillStyle = `hsla(${p.hue}, 90%, 58%, 0.45)`;
+        for (let k = 0; k < p.trace.length; k++) {
+          const s = k === 0 ? 2.2 : 1.5;
+          ctx.fillRect(p.trace[k].x, p.trace[k].y, s, s);
         }
       }
+    }
 
-      // Лёгкое центральное ядро свечения
-      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(width, height) * 0.25);
-      glow.addColorStop(0, `rgba(255, 30, 66, ${0.14 + 0.08 * Math.max(0, n)})`);
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
+    // === ASCII ТЮЛЬПАНЫ ===
+    const TULIP_ART = [
+      "      .-.       .-.       .-.      ",
+      "     /   \\     /   \\     /   \\     ",
+      "    | (♥) |   | (♥) |   | (♥) |    ",
+      "     \\   /     \\   /     \\   /     ",
+      "      '-'       '-'       '-'      ",
+      "       \\         |         /       ",
+      "        \\   \\    |    /   /        ",
+      "         \\   \\   |   /   /         ",
+      "          \\   \\  |  /   /          ",
+      "           \\   \\ | /   /           ",
+      "            \\   \\|/   /            ",
+      "             \\   |   /             ",
+      "              [===]              ",
+      "               |||               ",
+      "              / | \\              "
+    ];
+
+    let sparkles = [];
+    function initTulips() {
+      sparkles = Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        s: Math.random() * 1.5 + 0.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawTulips(t) {
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, width, height);
-    }
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (currentMode === 'tulips') {
-        buildTulipBouquet(rect.width, rect.height);
-      } else {
-        initHeartSimulation(rect.width, rect.height);
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, rect.width, rect.height);
-      }
-    }
-
-    function renderLoop(now) {
-      if (!isGiftOpen) return;
-      const rect = canvas.getBoundingClientRect();
-      const elapsed = (now - startTime) / 1000;
-
-      if (rect.width > 0 && rect.height > 0) {
-        if (currentMode === 'tulips') {
-          renderTulipFrame(rect.width, rect.height, elapsed);
-        } else {
-          renderHeartFrame(rect.width, rect.height, elapsed);
-        }
+      // Искорки
+      for (const sp of sparkles) {
+        const alpha = 0.25 + 0.75 * Math.abs(Math.sin(t * 2 + sp.phase));
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        ctx.fillRect(sp.x * width, sp.y * height, sp.s, sp.s);
       }
 
-      animationFrameId = requestAnimationFrame(renderLoop);
+      const fontSize = Math.max(11, Math.min(15, width / 26));
+      ctx.font = `600 ${fontSize}px "JetBrains Mono", Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const lineH = fontSize * 1.28;
+      const totalH = TULIP_ART.length * lineH;
+      const startY = (height - totalH) / 2 - 14;
+      const sway = Math.sin(t * 1.5) * 4;
+      const reveal = Math.min(1, t / 1.4);
+
+      TULIP_ART.forEach((line, idx) => {
+        const progress = (TULIP_ART.length - idx) / TULIP_ART.length;
+        if (progress > reveal + 0.15) return;
+        const y = startY + idx * lineH;
+        const x = width / 2 + sway * (1 - idx / TULIP_ART.length);
+        if (idx < 5) ctx.fillStyle = '#ff6b9d';
+        else if (idx < 12) ctx.fillStyle = '#4ade80';
+        else ctx.fillStyle = '#a3a3a3';
+        ctx.fillText(line, x, y);
+      });
+
+      ctx.font = '600 11px "JetBrains Mono", Consolas, monospace';
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillText('FOR YOU <3', width / 2, startY + totalH + 14);
     }
 
-    function startCurrentAnimation() {
-      clearTimeout(captionTimer);
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    function loop(now) {
+      if (!startTime) startTime = now;
+      const t = (now - startTime) / 1000;
+      telemetry.textContent = `t ${t.toFixed(2)}s`;
 
+      if (mode === 'heart') drawHeart(t);
+      else drawTulips(t);
+
+      if (t > 0.7) loveCaption.classList.add('show');
+      updateCodeHighlight(now);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startAnimation() {
+      if (rafId) cancelAnimationFrame(rafId);
+      resize();
+      startTime = 0;
       loveCaption.classList.remove('show');
-      const isTulips = currentMode === 'tulips';
-      telemetryTopRight.style.display = isTulips ? 'block' : 'none';
-      telemetryBottomLeft.style.display = isTulips ? 'block' : 'none';
-      forYouTag.style.opacity = isTulips ? '1' : '0';
-
-      resizeCanvas();
-      renderCodePane();
-      startTime = performance.now();
-      animationFrameId = requestAnimationFrame(renderLoop);
-
-      captionTimer = setTimeout(() => {
-        loveCaption.classList.add('show');
-      }, isTulips ? 1050 : 600);
+      if (mode === 'heart') {
+        renderCode(HEART_CODE, 'heart_particles.js');
+        initHeart();
+      } else {
+        renderCode(TULIP_CODE, 'tulip_bouquet.py');
+        initTulips();
+      }
+      rafId = requestAnimationFrame(loop);
     }
 
-    function switchMode(mode) {
-      if (currentMode === mode) return;
-      currentMode = mode;
-      modeTulipsBtn.classList.toggle('active', mode === 'tulips');
-      modeTulipsBtn.setAttribute('aria-selected', String(mode === 'tulips'));
-      modeHeartBtn.classList.toggle('active', mode === 'heart');
-      modeHeartBtn.setAttribute('aria-selected', String(mode === 'heart'));
-      startCurrentAnimation();
-    }
-
-    function openGift() {
-      isGiftOpen = true;
-      chatScreen.classList.remove('screen-visible');
-      chatScreen.classList.add('screen-hidden');
-      giftScreen.classList.remove('screen-hidden');
-      giftScreen.classList.add('screen-visible');
-      setTimeout(startCurrentAnimation, 60);
-    }
-
-    function closeGift() {
-      isGiftOpen = false;
-      clearTimeout(captionTimer);
-      clearInterval(activeLineTimer);
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-
-      giftScreen.classList.remove('screen-visible');
-      giftScreen.classList.add('screen-hidden');
-      chatScreen.classList.remove('screen-hidden');
-      chatScreen.classList.add('screen-visible');
-
-      setTimeout(() => {
-        loveCaption.classList.remove('show');
-      }, 300);
-    }
-
-    openGiftBtn.addEventListener('click', openGift);
-    backBtn.addEventListener('click', closeGift);
-    replayBtn.addEventListener('click', startCurrentAnimation);
-    modeTulipsBtn.addEventListener('click', () => switchMode('tulips'));
-    modeHeartBtn.addEventListener('click', () => switchMode('heart'));
-
-    window.addEventListener('resize', () => {
-      if (isGiftOpen) resizeCanvas();
+    openGiftBtn.addEventListener('click', () => {
+      chatScreen.classList.replace('screen-visible', 'screen-hidden');
+      giftScreen.classList.replace('screen-hidden', 'screen-visible');
+      startAnimation();
     });
 
-    window.addEventListener('load', () => {
-      updateMessageTime();
+    closeGiftBtn.addEventListener('click', () => {
+      giftScreen.classList.replace('screen-visible', 'screen-hidden');
+      chatScreen.classList.replace('screen-hidden', 'screen-visible');
+      if (rafId) cancelAnimationFrame(rafId);
+    });
+
+    modeHeartBtn.addEventListener('click', () => {
+      mode = 'heart';
+      modeHeartBtn.classList.add('active');
+      modeTulipBtn.classList.remove('active');
+      startAnimation();
+    });
+
+    modeTulipBtn.addEventListener('click', () => {
+      mode = 'tulip';
+      modeTulipBtn.classList.add('active');
+      modeHeartBtn.classList.remove('active');
+      startAnimation();
+    });
+
+    replayBtn.addEventListener('click', startAnimation);
+    window.addEventListener('resize', () => {
+      if (giftScreen.classList.contains('screen-visible')) {
+        resize();
+        if (mode === 'heart') initHeart();
+      }
     });
   </script>
 </body>
